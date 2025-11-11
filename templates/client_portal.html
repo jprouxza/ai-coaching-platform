@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Client Portal - AI Coaching Platform</title>
+  
+  <!-- PWA Meta Tags -->
+  <meta name="description" content="Your personal AI-powered fitness and nutrition coaching platform">
+  <meta name="theme-color" content="#667eea">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Coach">
+  
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="/static/manifest.json">
+  
+  <!-- iOS Icons -->
+  <link rel="apple-touch-icon" href="/static/icons/icon-152x152.svg">
+  <link rel="apple-touch-icon" sizes="72x72" href="/static/icons/icon-72x72.svg">
+  <link rel="apple-touch-icon" sizes="96x96" href="/static/icons/icon-96x96.svg">
+  <link rel="apple-touch-icon" sizes="128x128" href="/static/icons/icon-128x128.svg">
+  <link rel="apple-touch-icon" sizes="144x144" href="/static/icons/icon-144x144.svg">
+  <link rel="apple-touch-icon" sizes="152x152" href="/static/icons/icon-152x152.svg">
+  <link rel="apple-touch-icon" sizes="192x192" href="/static/icons/icon-192x192.svg">
+  <link rel="apple-touch-icon" sizes="384x384" href="/static/icons/icon-384x384.svg">
+  <link rel="apple-touch-icon" sizes="512x512" href="/static/icons/icon-512x512.svg">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/static/icons/icon-72x72.svg">
+  
+  <link rel="stylesheet" href="/static/portal.css">
+</head>
+<body>
+  <div class="portal-container">
+    <nav class="portal-nav">
+      <div class="nav-header">
+        <h1>🏋️ My Coaching</h1>
+        <p class="client-name">{{ client.name }}</p>
+      </div>
+      <ul class="nav-menu">
+        <li class="nav-item active" onclick="showSection('dashboard')">
+          <span class="nav-icon">📊</span>
+          <span>Dashboard</span>
+        </li>
+        <li class="nav-item" onclick="showSection('checkin')">
+          <span class="nav-icon">✅</span>
+          <span>Submit Check-in</span>
+        </li>
+        <li class="nav-item" onclick="showSection('nutrition')">
+          <span class="nav-icon">🥗</span>
+          <span>Meal Plans</span>
+        </li>
+        <li class="nav-item" onclick="showSection('workouts')">
+          <span class="nav-icon">💪</span>
+          <span>Workouts</span>
+        </li>
+        <li class="nav-item" onclick="showSection('progress')">
+          <span class="nav-icon">📈</span>
+          <span>Progress</span>
+        </li>
+        <li class="nav-item" onclick="showSection('photos')">
+          <span class="nav-icon">📸</span>
+          <span>Progress Photos</span>
+        </li>
+        <li class="nav-item" onclick="showSection('measurements')">
+          <span class="nav-icon">📏</span>
+          <span>Measurements</span>
+        </li>
+        <li class="nav-item" onclick="showSection('habits')">
+          <span class="nav-icon">✅</span>
+          <span>Habits</span>
+        </li>
+        <li class="nav-item" onclick="showSection('analytics')">
+          <span class="nav-icon">📊</span>
+          <span>Analytics</span>
+        </li>
+        <li class="nav-item" onclick="showSection('goals')">
+          <span class="nav-icon">🎯</span>
+          <span>Goals</span>
+        </li>
+        <li class="nav-item" onclick="showSection('messages')">
+          <span class="nav-icon">💬</span>
+          <span>Messages</span>
+        </li>
+      </ul>
+      <div class="nav-footer">
+        <a href="/client/logout" class="logout-btn">🚪 Logout</a>
+      </div>
+    </nav>
+
+    <main class="portal-main">
+      <!-- Dashboard Section -->
+      <section id="dashboard-section" class="portal-section active">
+        <div class="section-header">
+          <h2>Welcome back, {{ client.name }}! 👋</h2>
+          <p>Here's your progress overview</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">⚖️</div>
+            <div class="stat-content">
+              <div class="stat-label">Current Weight</div>
+              <div class="stat-value" id="current-weight">-</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🎯</div>
+            <div class="stat-content">
+              <div class="stat-label">Goal</div>
+              <div class="stat-value">{{ client.target_weight or '-' }} {{ client.target_weight_unit or 'lbs' }}</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📅</div>
+            <div class="stat-content">
+              <div class="stat-label">Check-ins</div>
+              <div class="stat-value" id="total-checkins">0</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🔥</div>
+            <div class="stat-content">
+              <div class="stat-label">Streak</div>
+              <div class="stat-value" id="streak">0 weeks</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="dashboard-card">
+            <h3>Recent Check-ins</h3>
+            <div id="recent-checkins"></div>
+          </div>
+          
+          <div class="dashboard-card">
+            <h3>Latest Coach Feedback</h3>
+            <div id="latest-feedback"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Check-in Section -->
+      <section id="checkin-section" class="portal-section">
+        <div class="section-header">
+          <h2>Submit Check-in ✅</h2>
+          <p>Track your progress this week</p>
+        </div>
+
+        <form id="checkin-form" class="portal-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" name="date" required>
+            </div>
+            
+            <div class="form-group">
+              <label>Weight ({{ client.target_weight_unit or 'lbs' }})</label>
+              <input type="number" step="0.1" name="weight" required>
+            </div>
+            
+            <div class="form-group">
+              <label>Energy Level (1-10)</label>
+              <input type="range" min="1" max="10" name="energy_level" value="5" oninput="this.nextElementSibling.textContent = this.value">
+              <span class="range-value">5</span>
+            </div>
+            
+            <div class="form-group">
+              <label>Sleep Quality (1-10)</label>
+              <input type="range" min="1" max="10" name="sleep_quality" value="5" oninput="this.nextElementSibling.textContent = this.value">
+              <span class="range-value">5</span>
+            </div>
+            
+            <div class="form-group">
+              <label>Adherence to Plan (%)</label>
+              <input type="range" min="0" max="100" name="adherence" value="80" oninput="this.nextElementSibling.textContent = this.value + '%'">
+              <span class="range-value">80%</span>
+            </div>
+            
+            <div class="form-group">
+              <label>Hunger Levels (1-10)</label>
+              <input type="range" min="1" max="10" name="hunger_levels" value="5" oninput="this.nextElementSibling.textContent = this.value">
+              <span class="range-value">5</span>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label>How was your week?</label>
+            <textarea name="notes" rows="4" placeholder="Share your wins, challenges, and any questions..."></textarea>
+          </div>
+          
+          <button type="submit" class="btn-primary">Submit Check-in</button>
+        </form>
+
+        <div id="checkin-result" class="result-card" style="display: none;">
+          <div id="checkin-analysis"></div>
+        </div>
+      </section>
+
+      <!-- Nutrition Section -->
+      <section id="nutrition-section" class="portal-section">
+        <div class="section-header">
+          <h2>Your Meal Plans 🥗</h2>
+          <p>Nutrition plans from your coach</p>
+        </div>
+        <div id="meal-plans-list"></div>
+      </section>
+
+      <!-- Workouts Section -->
+      <section id="workouts-section" class="portal-section">
+        <div class="section-header">
+          <h2>Your Workout Programs 💪</h2>
+          <p>Training plans from your coach</p>
+        </div>
+        <div id="workout-plans-list"></div>
+      </section>
+
+      <!-- Progress Section -->
+      <section id="progress-section" class="portal-section">
+        <div class="section-header">
+          <h2>Your Progress 📈</h2>
+          <p>Track your journey</p>
+        </div>
+        <div class="progress-chart">
+          <canvas id="progress-chart"></canvas>
+        </div>
+      </section>
+
+      <!-- Progress Photos Section -->
+      <section id="photos-section" class="portal-section">
+        <div class="section-header">
+          <h2>Progress Photos 📸</h2>
+          <p>Track your visual transformation</p>
+        </div>
+
+        <div class="card" style="margin-bottom: 24px;">
+          <div id="photo-session-start">
+            <h3>Take Progress Photos</h3>
+            <p style="color: var(--gray-600); margin-bottom: 20px;">
+              We'll guide you through taking 3 photos: Front, Side, and Back views.
+            </p>
+            <button onclick="startPhotoSession()" class="btn-primary" style="font-size: 18px; padding: 16px 32px;">
+              📸 Start Photo Session
+            </button>
+          </div>
+
+          <div id="photo-session-wizard" style="display: none;">
+            <div class="photo-wizard-header">
+              <div class="wizard-steps">
+                <div class="wizard-step active" data-step="1">
+                  <div class="step-number">1</div>
+                  <div class="step-label">Front</div>
+                </div>
+                <div class="wizard-step" data-step="2">
+                  <div class="step-number">2</div>
+                  <div class="step-label">Side</div>
+                </div>
+                <div class="wizard-step" data-step="3">
+                  <div class="step-number">3</div>
+                  <div class="step-label">Back</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="photo-wizard-content">
+              <div id="wizard-step-1" class="wizard-content active">
+                <h3>📷 Front View</h3>
+                <p style="color: var(--gray-600); margin-bottom: 20px;">
+                  Stand facing the camera, arms at your sides, relaxed posture.
+                </p>
+                <div class="photo-preview" id="preview-front">
+                  <div class="preview-placeholder">
+                    <span style="font-size: 48px;">📸</span>
+                    <p>No photo yet</p>
+                  </div>
+                </div>
+                <div style="display: flex; gap: 12px; margin-top: 20px;">
+                  <input type="file" id="photo-front" accept="image/*" capture="environment" style="display: none;">
+                  <button onclick="document.getElementById('photo-front').click()" class="btn-primary">
+                    📷 Take/Choose Photo
+                  </button>
+                  <button onclick="nextStep(2)" id="next-1" class="btn-primary" disabled>
+                    Next: Side View →
+                  </button>
+                </div>
+              </div>
+
+              <div id="wizard-step-2" class="wizard-content">
+                <h3>📷 Side View</h3>
+                <p style="color: var(--gray-600); margin-bottom: 20px;">
+                  Turn to your side (left or right), arms at your sides, stand tall.
+                </p>
+                <div class="photo-preview" id="preview-side">
+                  <div class="preview-placeholder">
+                    <span style="font-size: 48px;">📸</span>
+                    <p>No photo yet</p>
+                  </div>
+                </div>
+                <div style="display: flex; gap: 12px; margin-top: 20px;">
+                  <button onclick="prevStep(1)" class="btn-secondary">
+                    ← Back
+                  </button>
+                  <input type="file" id="photo-side" accept="image/*" capture="environment" style="display: none;">
+                  <button onclick="document.getElementById('photo-side').click()" class="btn-primary">
+                    📷 Take/Choose Photo
+                  </button>
+                  <button onclick="nextStep(3)" id="next-2" class="btn-primary" disabled>
+                    Next: Back View →
+                  </button>
+                </div>
+              </div>
+
+              <div id="wizard-step-3" class="wizard-content">
+                <h3>📷 Back View</h3>
+                <p style="color: var(--gray-600); margin-bottom: 20px;">
+                  Turn around, back to the camera, arms at your sides.
+                </p>
+                <div class="photo-preview" id="preview-back">
+                  <div class="preview-placeholder">
+                    <span style="font-size: 48px;">📸</span>
+                    <p>No photo yet</p>
+                  </div>
+                </div>
+                <div style="display: flex; gap: 12px; margin-top: 20px;">
+                  <button onclick="prevStep(2)" class="btn-secondary">
+                    ← Back
+                  </button>
+                  <input type="file" id="photo-back" accept="image/*" capture="environment" style="display: none;">
+                  <button onclick="document.getElementById('photo-back').click()" class="btn-primary">
+                    📷 Take/Choose Photo
+                  </button>
+                  <button onclick="submitPhotoSession()" id="submit-photos" class="btn-success" disabled>
+                    ✅ Upload All Photos
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <button onclick="cancelPhotoSession()" style="margin-top: 20px; background: var(--gray-400);">
+              Cancel
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Your Progress Photos</h3>
+          <div id="photos-gallery" class="photos-grid"></div>
+        </div>
+      </section>
+
+      <!-- Body Measurements Section -->
+      <section id="measurements-section" class="portal-section">
+        <div class="section-header">
+          <h2>Body Measurements 📏</h2>
+          <p>Track your body composition changes</p>
+        </div>
+
+        <div class="card" style="margin-bottom: 24px;">
+          <h3>Add Measurements</h3>
+          <form id="measurements-form">
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" name="measurement_date" required>
+            </div>
+            
+            <h4 style="margin: 20px 0 12px 0; color: var(--gray-700);">Upper Body (inches)</h4>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Neck</label>
+                <input type="number" step="0.1" name="neck">
+              </div>
+              <div class="form-group">
+                <label>Shoulders</label>
+                <input type="number" step="0.1" name="shoulders">
+              </div>
+              <div class="form-group">
+                <label>Chest</label>
+                <input type="number" step="0.1" name="chest">
+              </div>
+              <div class="form-group">
+                <label>Waist</label>
+                <input type="number" step="0.1" name="waist">
+              </div>
+            </div>
+
+            <h4 style="margin: 20px 0 12px 0; color: var(--gray-700);">Arms (inches)</h4>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Left Bicep</label>
+                <input type="number" step="0.1" name="bicep_left">
+              </div>
+              <div class="form-group">
+                <label>Right Bicep</label>
+                <input type="number" step="0.1" name="bicep_right">
+              </div>
+              <div class="form-group">
+                <label>Left Forearm</label>
+                <input type="number" step="0.1" name="forearm_left">
+              </div>
+              <div class="form-group">
+                <label>Right Forearm</label>
+                <input type="number" step="0.1" name="forearm_right">
+              </div>
+            </div>
+
+            <h4 style="margin: 20px 0 12px 0; color: var(--gray-700);">Lower Body (inches)</h4>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Hips</label>
+                <input type="number" step="0.1" name="hips">
+              </div>
+              <div class="form-group">
+                <label>Left Thigh</label>
+                <input type="number" step="0.1" name="thigh_left">
+              </div>
+              <div class="form-group">
+                <label>Right Thigh</label>
+                <input type="number" step="0.1" name="thigh_right">
+              </div>
+              <div class="form-group">
+                <label>Left Calf</label>
+                <input type="number" step="0.1" name="calf_left">
+              </div>
+              <div class="form-group">
+                <label>Right Calf</label>
+                <input type="number" step="0.1" name="calf_right">
+              </div>
+            </div>
+
+            <h4 style="margin: 20px 0 12px 0; color: var(--gray-700);">Body Composition</h4>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Body Fat %</label>
+                <input type="number" step="0.1" name="body_fat_percentage">
+              </div>
+              <div class="form-group">
+                <label>Muscle Mass (lbs)</label>
+                <input type="number" step="0.1" name="muscle_mass">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Notes (optional)</label>
+              <textarea name="notes" rows="2"></textarea>
+            </div>
+
+            <button type="submit" class="btn-primary">Save Measurements</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Measurement History</h3>
+          <div id="measurements-history"></div>
+        </div>
+      </section>
+
+      <!-- Habits Section -->
+      <section id="habits-section" class="portal-section">
+        <div class="section-header">
+          <h2>Daily Habits ✅</h2>
+          <p>Build consistency with daily habit tracking</p>
+        </div>
+
+        <!-- Today's Habits -->
+        <div class="card" style="margin-bottom: 24px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3>Today's Habits</h3>
+            <div style="font-size: 14px; color: var(--gray-600);" id="today-date"></div>
+          </div>
+          
+          <div id="today-habits-list"></div>
+          
+          <button onclick="showAddHabitForm()" style="margin-top: 20px; background: var(--success);">
+            ➕ Add New Habit
+          </button>
+        </div>
+
+        <!-- Add Habit Form (Hidden) -->
+        <div id="add-habit-form" class="card" style="display: none; margin-bottom: 24px;">
+          <h3>Add New Habit</h3>
+          <form id="habit-form">
+            <div class="form-group">
+              <label>Habit Name *</label>
+              <input type="text" name="habit_name" placeholder="e.g., Drink 8 glasses of water" required>
+            </div>
+            
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Type</label>
+                <select name="habit_type" onchange="toggleHabitTarget(this.value)">
+                  <option value="boolean">Yes/No (Checkbox)</option>
+                  <option value="numeric">Number (e.g., glasses, steps)</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label>Frequency</label>
+                <select name="frequency">
+                  <option value="daily">Daily</option>
+                  <option value="weekly">Weekly</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="numeric-target" style="display: none;">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Target Value</label>
+                  <input type="number" step="0.1" name="target_value" placeholder="e.g., 8">
+                </div>
+                <div class="form-group">
+                  <label>Unit</label>
+                  <input type="text" name="target_unit" placeholder="e.g., glasses, steps">
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 12px;">
+              <button type="submit" class="btn-primary">Save Habit</button>
+              <button type="button" onclick="hideAddHabitForm()" class="btn-secondary">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Habit History -->
+        <div class="card">
+          <h3>Habit History & Streaks</h3>
+          <div id="habit-history"></div>
+        </div>
+      </section>
+
+      <!-- Analytics Section -->
+      <section id="analytics-section" class="portal-section">
+        <div class="section-header">
+          <h2>Advanced Analytics 📊</h2>
+          <p>Comprehensive insights into your progress</p>
+        </div>
+
+        <!-- Time Range Selector -->
+        <div class="card" style="margin-bottom: 24px;">
+          <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+            <label style="font-weight: 600; color: var(--gray-700);">Time Range:</label>
+            <button class="time-range-btn active" data-range="7" onclick="setAnalyticsRange(7)">7 Days</button>
+            <button class="time-range-btn" data-range="30" onclick="setAnalyticsRange(30)">30 Days</button>
+            <button class="time-range-btn" data-range="90" onclick="setAnalyticsRange(90)">90 Days</button>
+            <button class="time-range-btn" data-range="365" onclick="setAnalyticsRange(365)">1 Year</button>
+            <button class="time-range-btn" data-range="all" onclick="setAnalyticsRange('all')">All Time</button>
+          </div>
+        </div>
+
+        <!-- Key Metrics Overview -->
+        <div class="analytics-metrics-grid">
+          <div class="analytics-metric-card">
+            <div class="metric-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">⚖️</div>
+            <div class="metric-content">
+              <div class="metric-label">Weight Change</div>
+              <div class="metric-value" id="analytics-weight-change">-</div>
+              <div class="metric-trend" id="analytics-weight-trend"></div>
+            </div>
+          </div>
+          
+          <div class="analytics-metric-card">
+            <div class="metric-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">📈</div>
+            <div class="metric-content">
+              <div class="metric-label">Avg Adherence</div>
+              <div class="metric-value" id="analytics-adherence">-</div>
+              <div class="metric-trend" id="analytics-adherence-trend"></div>
+            </div>
+          </div>
+          
+          <div class="analytics-metric-card">
+            <div class="metric-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">⚡</div>
+            <div class="metric-content">
+              <div class="metric-label">Avg Energy</div>
+              <div class="metric-value" id="analytics-energy">-</div>
+              <div class="metric-trend" id="analytics-energy-trend"></div>
+            </div>
+          </div>
+          
+          <div class="analytics-metric-card">
+            <div class="metric-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">😴</div>
+            <div class="metric-content">
+              <div class="metric-label">Avg Sleep</div>
+              <div class="metric-value" id="analytics-sleep">-</div>
+              <div class="metric-trend" id="analytics-sleep-trend"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="analytics-charts-grid">
+          <!-- Weight Progress Chart -->
+          <div class="card analytics-chart-card">
+            <h3>Weight Progress</h3>
+            <canvas id="analytics-weight-chart"></canvas>
+          </div>
+
+          <!-- Body Metrics Chart -->
+          <div class="card analytics-chart-card">
+            <h3>Body Metrics Trends</h3>
+            <canvas id="analytics-metrics-chart"></canvas>
+          </div>
+
+          <!-- Adherence & Energy Chart -->
+          <div class="card analytics-chart-card">
+            <h3>Adherence & Energy Levels</h3>
+            <canvas id="analytics-adherence-chart"></canvas>
+          </div>
+
+          <!-- Sleep Quality Chart -->
+          <div class="card analytics-chart-card">
+            <h3>Sleep Quality</h3>
+            <canvas id="analytics-sleep-chart"></canvas>
+          </div>
+
+          <!-- Habit Completion Rate -->
+          <div class="card analytics-chart-card">
+            <h3>Habit Completion Rate</h3>
+            <canvas id="analytics-habits-chart"></canvas>
+          </div>
+
+          <!-- Weekly Summary -->
+          <div class="card analytics-chart-card">
+            <h3>Weekly Performance</h3>
+            <canvas id="analytics-weekly-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Insights Section -->
+        <div class="card" style="margin-top: 24px;">
+          <h3>AI-Powered Insights 🤖</h3>
+          <div id="analytics-insights" class="insights-container">
+            <div class="insight-loading">
+              <div class="spinner"></div>
+              <p>Analyzing your data...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detailed Stats Table -->
+        <div class="card" style="margin-top: 24px;">
+          <h3>Detailed Statistics</h3>
+          <div class="stats-table-container">
+            <table class="stats-table">
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th>Current</th>
+                  <th>Average</th>
+                  <th>Best</th>
+                  <th>Trend</th>
+                </tr>
+              </thead>
+              <tbody id="analytics-stats-table">
+                <tr>
+                  <td colspan="5" style="text-align: center; padding: 40px; color: var(--gray-500);">
+                    Loading statistics...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Correlations -->
+        <div class="card" style="margin-top: 24px;">
+          <h3>Correlations & Patterns 🔍</h3>
+          <div id="analytics-correlations" class="correlations-grid">
+            <div class="correlation-loading">
+              <div class="spinner"></div>
+              <p>Finding patterns...</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Goals Section -->
+      <section id="goals-section" class="portal-section">
+        <div class="section-header">
+          <h2>My Goals 🎯</h2>
+          <p>Set and track your fitness goals</p>
+        </div>
+
+        <!-- Goal Statistics -->
+        <div class="goals-stats-grid">
+          <div class="goal-stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">🎯</div>
+            <div class="stat-content">
+              <div class="stat-label">Active Goals</div>
+              <div class="stat-value" id="active-goals-count">0</div>
+            </div>
+          </div>
+          
+          <div class="goal-stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">✅</div>
+            <div class="stat-content">
+              <div class="stat-label">Completed</div>
+              <div class="stat-value" id="completed-goals-count">0</div>
+            </div>
+          </div>
+          
+          <div class="goal-stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">📈</div>
+            <div class="stat-content">
+              <div class="stat-label">Avg Progress</div>
+              <div class="stat-value" id="avg-progress">0%</div>
+            </div>
+          </div>
+          
+          <div class="goal-stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">🏆</div>
+            <div class="stat-content">
+              <div class="stat-label">Milestones</div>
+              <div class="stat-value" id="milestones-achieved">0/0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Create Goal Button -->
+        <div style="margin: 24px 0;">
+          <button onclick="showGoalWizard()" class="btn-primary" style="font-size: 16px; padding: 14px 28px;">
+            ➕ Create New Goal
+          </button>
+        </div>
+
+        <!-- Active Goals -->
+        <div class="card" style="margin-bottom: 24px;">
+          <h3>Active Goals</h3>
+          <div id="active-goals-list"></div>
+        </div>
+
+        <!-- Completed Goals -->
+        <div class="card">
+          <h3>Completed Goals 🎉</h3>
+          <div id="completed-goals-list"></div>
+        </div>
+      </section>
+
+      <!-- Goal Creation Wizard Modal -->
+      <div id="goal-wizard-modal" class="modal" style="display: none;">
+        <div class="modal-content goal-wizard">
+          <div class="modal-header">
+            <h2>Create New Goal 🎯</h2>
+            <button onclick="closeGoalWizard()" class="modal-close">×</button>
+          </div>
+          
+          <div class="wizard-steps">
+            <div class="wizard-step active" data-step="1">
+              <div class="step-number">1</div>
+              <div class="step-label">Type</div>
+            </div>
+            <div class="wizard-step" data-step="2">
+              <div class="step-number">2</div>
+              <div class="step-label">Details</div>
+            </div>
+            <div class="wizard-step" data-step="3">
+              <div class="step-number">3</div>
+              <div class="step-label">SMART</div>
+            </div>
+            <div class="wizard-step" data-step="4">
+              <div class="step-number">4</div>
+              <div class="step-label">Timeline</div>
+            </div>
+          </div>
+
+          <form id="goal-wizard-form">
+            <!-- Step 1: Goal Type -->
+            <div class="wizard-content active" data-step="1">
+              <h3>What type of goal?</h3>
+              <div class="goal-type-grid">
+                <div class="goal-type-card" onclick="selectGoalType('weight', this)">
+                  <div class="goal-type-icon">⚖️</div>
+                  <div class="goal-type-name">Weight Goal</div>
+                  <div class="goal-type-desc">Target weight loss or gain</div>
+                </div>
+                <div class="goal-type-card" onclick="selectGoalType('body_fat', this)">
+                  <div class="goal-type-icon">📊</div>
+                  <div class="goal-type-name">Body Fat %</div>
+                  <div class="goal-type-desc">Target body composition</div>
+                </div>
+                <div class="goal-type-card" onclick="selectGoalType('measurement', this)">
+                  <div class="goal-type-icon">📏</div>
+                  <div class="goal-type-name">Measurements</div>
+                  <div class="goal-type-desc">Waist, chest, etc.</div>
+                </div>
+                <div class="goal-type-card" onclick="selectGoalType('habit', this)">
+                  <div class="goal-type-icon">✅</div>
+                  <div class="goal-type-name">Habit Streak</div>
+                  <div class="goal-type-desc">Consistency goal</div>
+                </div>
+                <div class="goal-type-card" onclick="selectGoalType('custom', this)">
+                  <div class="goal-type-icon">🎯</div>
+                  <div class="goal-type-name">Custom Goal</div>
+                  <div class="goal-type-desc">Any measurable goal</div>
+                </div>
+              </div>
+              <input type="hidden" name="goal_type" id="goal-type-input" required>
+            </div>
+
+            <!-- Step 2: Goal Details -->
+            <div class="wizard-content" data-step="2">
+              <h3>Goal Details</h3>
+              <div class="form-group">
+                <label>Goal Title *</label>
+                <input type="text" name="title" placeholder="e.g., Lose 20 pounds" required>
+              </div>
+              
+              <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" rows="3" placeholder="Why is this goal important to you?"></textarea>
+              </div>
+              
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Target Value *</label>
+                  <input type="number" step="0.1" name="target_value" placeholder="e.g., 180" required>
+                </div>
+                
+                <div class="form-group">
+                  <label>Unit *</label>
+                  <input type="text" name="unit" placeholder="e.g., lbs, %, inches" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Priority</label>
+                <select name="priority">
+                  <option value="low">Low</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Step 3: SMART Criteria -->
+            <div class="wizard-content" data-step="3">
+              <h3>Make it SMART</h3>
+              <p style="color: var(--gray-600); margin-bottom: 20px;">
+                SMART goals are Specific, Measurable, Achievable, Relevant, and Time-bound
+              </p>
+              
+              <div class="form-group">
+                <label>Specific - What exactly will you achieve?</label>
+                <input type="text" name="specific" placeholder="e.g., Lose 20 pounds of body fat">
+              </div>
+              
+              <div class="form-group">
+                <label>Measurable - How will you track progress?</label>
+                <input type="text" name="measurable" placeholder="e.g., Weekly weigh-ins every Sunday">
+              </div>
+              
+              <div class="form-group">
+                <label>Achievable - Is this realistic?</label>
+                <input type="text" name="achievable" placeholder="e.g., 1-2 lbs per week is healthy">
+              </div>
+              
+              <div class="form-group">
+                <label>Relevant - Why does this matter?</label>
+                <input type="text" name="relevant" placeholder="e.g., Improve health and energy levels">
+              </div>
+            </div>
+
+            <!-- Step 4: Timeline -->
+            <div class="wizard-content" data-step="4">
+              <h3>Set Your Timeline</h3>
+              
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Start Date *</label>
+                  <input type="date" name="start_date" required>
+                </div>
+                
+                <div class="form-group">
+                  <label>Target Date *</label>
+                  <input type="date" name="target_date" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Time-bound - What's your deadline?</label>
+                <input type="text" name="time_bound" placeholder="e.g., Achieve by June 1st, 2025">
+              </div>
+
+              <div class="goal-preview" id="goal-preview">
+                <h4>Goal Preview</h4>
+                <div id="preview-content"></div>
+              </div>
+            </div>
+
+            <!-- Wizard Navigation -->
+            <div class="wizard-nav">
+              <button type="button" onclick="previousWizardStep()" id="wizard-prev-btn" style="display: none;">
+                ← Previous
+              </button>
+              <button type="button" onclick="nextWizardStep()" id="wizard-next-btn">
+                Next →
+              </button>
+              <button type="submit" id="wizard-submit-btn" style="display: none;">
+                Create Goal 🎯
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Goal Detail Modal -->
+      <div id="goal-detail-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 id="goal-detail-title"></h2>
+            <button onclick="closeGoalDetail()" class="modal-close">×</button>
+          </div>
+          <div id="goal-detail-content"></div>
+        </div>
+      </div>
+
+      <!-- Messages Section -->
+      <section id="messages-section" class="portal-section">
+        <div class="section-header">
+          <h2>Messages 💬</h2>
+          <p>Chat with your coach</p>
+        </div>
+        
+        <div class="messages-container">
+          <div id="message-thread" class="message-thread"></div>
+          
+          <form id="message-form" class="message-form">
+            <textarea name="message" placeholder="Type your message..." rows="3" required></textarea>
+            <button type="submit" class="btn-primary">Send</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script>
+    const CLIENT_ID = {{ client.id }};
+  </script>
+  <script src="/static/portal.js"></script>
+  <script src="/static/analytics.js"></script>
+  <script src="/static/goals.js"></script>
+  <script src="/static/pwa-install.js"></script>
+</body>
+</html>

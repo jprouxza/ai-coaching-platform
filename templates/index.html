@@ -619,6 +619,18 @@
         display: none;
       }
     }
+    
+    .badge-notification {
+      display: inline-block;
+      background: var(--danger);
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 10px;
+      margin-left: 6px;
+      animation: pulse 2s infinite;
+    }
   </style>
 </head>
 <body>
@@ -647,7 +659,7 @@
     </div>
     
     <div class="tabs">
-      <button class="tab active" onclick="switchTab('clients')">Clients</button>
+      <button class="tab active" onclick="switchTab('clients')">Clients <span id="new-checkins-badge" class="badge-notification" style="display: none;"></span></button>
       <button class="tab" onclick="switchTab('new-client')">New Client</button>
       <button class="tab" onclick="switchTab('new-checkin')">Check-in</button>
       <button class="tab" onclick="switchTab('nutrition')">Nutrition</button>

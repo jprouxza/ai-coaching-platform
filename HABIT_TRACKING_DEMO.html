@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Habit Tracking Demo - AI Coaching Platform</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #2563eb;
+      --success: #10b981;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-900: #111827;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--gray-50);
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      text-align: center;
+      color: var(--gray-900);
+      margin-bottom: 40px;
+      font-size: 32px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .card h2 {
+      font-size: 20px;
+      color: var(--gray-900);
+      margin-bottom: 20px;
+    }
+
+    .date-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .date-header h2 {
+      margin: 0;
+    }
+
+    .date-text {
+      font-size: 14px;
+      color: var(--gray-600);
+    }
+
+    .habit-item {
+      background: var(--gray-50);
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: all 0.2s;
+    }
+
+    .habit-item:hover {
+      background: white;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .habit-checkbox {
+      width: 32px;
+      height: 32px;
+      border: 3px solid var(--gray-300);
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .habit-checkbox:hover {
+      border-color: var(--primary);
+      transform: scale(1.1);
+    }
+
+    .habit-checkbox.completed {
+      background: var(--success);
+      border-color: var(--success);
+      color: white;
+    }
+
+    .habit-info {
+      flex: 1;
+    }
+
+    .habit-name {
+      font-weight: 600;
+      color: var(--gray-900);
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+
+    .habit-target {
+      font-size: 13px;
+      color: var(--gray-600);
+    }
+
+    .habit-streak {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .habit-numeric-input {
+      width: 80px;
+      padding: 8px 12px;
+      border: 2px solid var(--gray-300);
+      border-radius: 6px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .habit-numeric-input:focus {
+      border-color: var(--primary);
+      outline: none;
+    }
+
+    .btn-add {
+      background: var(--success);
+      color: white;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 20px;
+      width: 100%;
+    }
+
+    .btn-add:hover {
+      background: #059669;
+    }
+
+    .habit-history-item {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      border-left: 4px solid var(--success);
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .history-name {
+      font-weight: 700;
+      color: var(--gray-900);
+      font-size: 16px;
+    }
+
+    .history-streak {
+      text-align: right;
+    }
+
+    .streak-number {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--success);
+    }
+
+    .streak-label {
+      font-size: 12px;
+      color: var(--gray-600);
+    }
+
+    .habit-calendar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .calendar-day {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      border: 2px solid var(--gray-200);
+      padding: 8px;
+    }
+
+    .calendar-day.completed {
+      background: var(--success);
+      border-color: var(--success);
+      color: white;
+    }
+
+    .calendar-day.missed {
+      background: var(--gray-100);
+      border-color: var(--gray-200);
+      color: var(--gray-600);
+    }
+
+    .calendar-day.today {
+      border-color: var(--primary);
+      border-width: 3px;
+    }
+
+    .demo-note {
+      background: #fff3cd;
+      border-left: 4px solid #f59e0b;
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 24px;
+      color: var(--gray-700);
+    }
+
+    .demo-note strong {
+      color: #f59e0b;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎯 Habit Tracking System Demo</h1>
+
+    <div class="demo-note">
+      <strong>📝 Demo Mode:</strong> This is a visual demonstration of the habit tracking interface. 
+      To use the real system, login to the client portal at 
+      <a href="http://localhost:3000/client/login">http://localhost:3000/client/login</a>
+    </div>
+
+    <!-- Today's Habits -->
+    <div class="card">
+      <div class="date-header">
+        <h2>Today's Habits</h2>
+        <div class="date-text">Monday, November 11, 2025</div>
+      </div>
+
+      <!-- Boolean Habit -->
+      <div class="habit-item">
+        <div class="habit-checkbox completed" onclick="this.classList.toggle('completed')">
+          ✓
+        </div>
+        <div class="habit-info">
+          <div class="habit-name">Drink 8 glasses of water</div>
+          <div class="habit-target">daily</div>
+        </div>
+        <div class="habit-streak">🔥 7 days</div>
+      </div>
+
+      <!-- Numeric Habit -->
+      <div class="habit-item">
+        <div class="habit-info">
+          <div class="habit-name">Walk 10,000 steps</div>
+          <div class="habit-target">Target: 10,000 steps</div>
+        </div>
+        <input type="number" class="habit-numeric-input" value="8500" placeholder="0">
+        <span style="color: var(--gray-600); font-size: 14px;">steps</span>
+      </div>
+
+      <!-- Another Boolean Habit -->
+      <div class="habit-item">
+        <div class="habit-checkbox" onclick="this.classList.toggle('completed'); if(this.classList.contains('completed')) this.textContent='✓'; else this.textContent='';">
+        </div>
+        <div class="habit-info">
+          <div class="habit-name">Take daily vitamins</div>
+          <div class="habit-target">daily</div>
+        </div>
+        <div class="habit-streak">🔥 3 days</div>
+      </div>
+
+      <!-- Sleep Habit -->
+      <div class="habit-item">
+        <div class="habit-info">
+          <div class="habit-name">Sleep 8 hours</div>
+          <div class="habit-target">Target: 8 hours</div>
+        </div>
+        <input type="number" class="habit-numeric-input" value="7.5" placeholder="0" step="0.5">
+        <span style="color: var(--gray-600); font-size: 14px;">hours</span>
+      </div>
+
+      <button class="btn-add">➕ Add New Habit</button>
+    </div>
+
+    <!-- Habit History -->
+    <div class="card">
+      <h2>Habit History & Streaks</h2>
+
+      <!-- Water Habit History -->
+      <div class="habit-history-item">
+        <div class="history-header">
+          <div>
+            <div class="history-name">Drink 8 glasses of water</div>
+            <div class="habit-target">Daily completion</div>
+          </div>
+          <div class="history-streak">
+            <div class="streak-number">7</div>
+            <div class="streak-label">day streak</div>
+          </div>
+        </div>
+        
+        <div class="habit-calendar">
+          <div class="calendar-day completed">M<br>✓</div>
+          <div class="calendar-day completed">T<br>✓</div>
+          <div class="calendar-day completed">W<br>✓</div>
+          <div class="calendar-day completed">T<br>✓</div>
+          <div class="calendar-day completed">F<br>✓</div>
+          <div class="calendar-day completed">S<br>✓</div>
+          <div class="calendar-day completed today">S<br>✓</div>
+        </div>
+      </div>
+
+      <!-- Steps Habit History -->
+      <div class="habit-history-item" style="border-left-color: #f59e0b;">
+        <div class="history-header">
+          <div>
+            <div class="history-name">Walk 10,000 steps</div>
+            <div class="habit-target">Target: 10,000 steps</div>
+          </div>
+          <div class="history-streak">
+            <div class="streak-number" style="color: #f59e0b;">3</div>
+            <div class="streak-label">day streak</div>
+          </div>
+        </div>
+        
+        <div class="habit-calendar">
+          <div class="calendar-day completed">M<br>✓</div>
+          <div class="calendar-day completed">T<br>✓</div>
+          <div class="calendar-day missed">W<br>✗</div>
+          <div class="calendar-day completed">T<br>✓</div>
+          <div class="calendar-day completed">F<br>✓</div>
+          <div class="calendar-day completed">S<br>✓</div>
+          <div class="calendar-day missed today">S<br>-</div>
+        </div>
+      </div>
+
+      <!-- Vitamins Habit History -->
+      <div class="habit-history-item" style="border-left-color: var(--primary);">
+        <div class="history-header">
+          <div>
+            <div class="history-name">Take daily vitamins</div>
+            <div class="habit-target">Daily completion</div>
+          </div>
+          <div class="history-streak">
+            <div class="streak-number" style="color: var(--primary);">3</div>
+            <div class="streak-label">day streak</div>
+          </div>
+        </div>
+        
+        <div class="habit-calendar">
+          <div class="calendar-day missed">M<br>✗</div>
+          <div class="calendar-day missed">T<br>✗</div>
+          <div class="calendar-day missed">W<br>✗</div>
+          <div class="calendar-day missed">T<br>✗</div>
+          <div class="calendar-day completed">F<br>✓</div>
+          <div class="calendar-day completed">S<br>✓</div>
+          <div class="calendar-day completed today">S<br>✓</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-note">
+      <strong>💡 Interactive Demo:</strong> Try clicking the checkboxes above to toggle completion status!
+      The real system automatically saves your progress and calculates streaks.
+    </div>
+  </div>
+
+  <script>
+    // Add some interactivity to the demo
+    document.querySelectorAll('.habit-numeric-input').forEach(input => {
+      input.addEventListener('change', function() {
+        alert(`Logged ${this.value} ${this.nextElementSibling.textContent}! 🎉`);
+      });
+    });
+
+    document.querySelector('.btn-add').addEventListener('click', function() {
+      alert('In the real system, this opens a form to add a new habit! ✨');
+    });
+  </script>
+</body>
+</html>
