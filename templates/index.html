@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Check-in Analysis Agent</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1e40af;
+      --primary-light: #3b82f6;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    .container { 
+      max-width: 1400px; 
+      margin: 0 auto; 
+    }
+    
+    .header {
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .header h1 {
+      font-size: 32px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary) 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin: 0;
+    }
+    
+    .header-subtitle {
+      color: var(--gray-600);
+      font-size: 14px;
+      margin-top: 5px;
+    }
+    
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      background: white;
+      padding: 8px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+    
+    .tab {
+      padding: 12px 24px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--gray-600);
+      border-radius: 8px;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    
+    .tab:hover {
+      background: var(--gray-50);
+      color: var(--gray-900);
+    }
+    
+    .tab.active {
+      background: var(--primary);
+      color: white;
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    
+    .card {
+      background: white;
+      padding: 28px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 24px;
+      transition: box-shadow 0.2s;
+    }
+    
+    .card:hover {
+      box-shadow: var(--shadow-lg);
+    }
+    
+    .card h2 {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--gray-100);
+    }
+    
+    .card h3 {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--gray-800);
+      margin: 20px 0 12px 0;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--gray-700);
+      font-weight: 500;
+      font-size: 14px;
+    }
+    
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid var(--gray-200);
+      border-radius: 8px;
+      font-size: 15px;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    
+    textarea { 
+      min-height: 120px; 
+      resize: vertical;
+      line-height: 1.5;
+    }
+    
+    button {
+      background: var(--primary);
+      color: white;
+      padding: 12px 28px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 600;
+      transition: all 0.2s;
+      box-shadow: var(--shadow-sm);
+    }
+    
+    button:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    button:disabled {
+      background: var(--gray-300);
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    .btn-success {
+      background: var(--success);
+    }
+    
+    .btn-success:hover {
+      background: #059669;
+    }
+    
+    .btn-warning {
+      background: var(--warning);
+      color: var(--gray-900);
+    }
+    
+    .btn-warning:hover {
+      background: #d97706;
+    }
+    
+    .btn-secondary {
+      background: var(--gray-600);
+    }
+    
+    .btn-secondary:hover {
+      background: var(--gray-700);
+    }
+    
+    .client-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+    
+    .client-item {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 24px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .client-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: white;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    
+    .client-item:hover::before {
+      opacity: 0.1;
+    }
+    
+    .client-item:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+    
+    .client-name { 
+      font-size: 20px; 
+      font-weight: 700; 
+      color: white;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .client-goal { 
+      color: rgba(255, 255, 255, 0.9); 
+      margin-top: 8px;
+      font-size: 14px;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .checkin-item {
+      background: var(--gray-50);
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      border-left: 4px solid var(--primary);
+      transition: all 0.2s;
+    }
+    
+    .checkin-item:hover {
+      background: white;
+      box-shadow: var(--shadow);
+    }
+    
+    .checkin-date { 
+      font-weight: 600; 
+      color: var(--gray-900);
+      font-size: 16px;
+    }
+    
+    .checkin-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    
+    .metric {
+      background: white;
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px solid var(--gray-200);
+      text-align: center;
+      transition: all 0.2s;
+    }
+    
+    .metric:hover {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .metric-label { 
+      font-size: 12px; 
+      color: var(--gray-500);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+    
+    .metric-value { 
+      font-size: 24px; 
+      font-weight: 700; 
+      color: var(--primary);
+      margin-top: 4px;
+    }
+    
+    .analysis {
+      background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 100%);
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 20px;
+      white-space: pre-wrap;
+      line-height: 1.7;
+      border-left: 4px solid var(--primary);
+      color: var(--gray-800);
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 60px;
+      color: var(--gray-500);
+    }
+    
+    .loading::after {
+      content: '...';
+      animation: dots 1.5s steps(4, end) infinite;
+    }
+    
+    @keyframes dots {
+      0%, 20% { content: '.'; }
+      40% { content: '..'; }
+      60%, 100% { content: '...'; }
+    }
+    
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    
+    @media (max-width: 768px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      
+      .client-list {
+        grid-template-columns: 1fr;
+      }
+      
+      .tabs {
+        overflow-x: scroll;
+      }
+    }
+    
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-left: 8px;
+    }
+    
+    .badge-success {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    
+    .badge-warning {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--gray-500);
+    }
+    
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+    
+    .header-stats {
+      display: flex;
+      gap: 32px;
+      align-items: center;
+    }
+    
+    .stat-item {
+      text-align: center;
+    }
+    
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1;
+    }
+    
+    .stat-label {
+      font-size: 12px;
+      color: var(--gray-500);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+    
+    .status-indicator {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      background: var(--success);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--gray-200);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 100%);
+      transition: width 0.3s ease;
+    }
+    
+    .client-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--gray-200);
+    }
+    
+    .client-stat {
+      text-align: center;
+    }
+    
+    .client-stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    
+    .client-stat-label {
+      font-size: 11px;
+      color: var(--gray-500);
+      margin-top: 2px;
+    }
+    
+    .search-box {
+      position: relative;
+      margin-bottom: 20px;
+    }
+    
+    .search-box input {
+      padding-left: 40px;
+    }
+    
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gray-400);
+      font-size: 18px;
+    }
+    
+    .filter-chips {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    
+    .chip {
+      padding: 6px 16px;
+      background: white;
+      border: 2px solid var(--gray-200);
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gray-600);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+    
+    .timeline {
+      position: relative;
+      padding-left: 30px;
+    }
+    
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 8px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--gray-200);
+    }
+    
+    .timeline-item {
+      position: relative;
+      margin-bottom: 24px;
+    }
+    
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -26px;
+      top: 4px;
+      width: 12px;
+      height: 12px;
+      background: var(--primary);
+      border-radius: 50%;
+      border: 3px solid white;
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+    
+    .meal-card {
+      background: white;
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      border-left: 4px solid var(--success);
+      transition: all 0.2s;
+    }
+    
+    .meal-card:hover {
+      box-shadow: var(--shadow);
+      transform: translateX(4px);
+    }
+    
+    .meal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    
+    .meal-type {
+      font-weight: 700;
+      color: var(--gray-900);
+      font-size: 15px;
+    }
+    
+    .meal-macros {
+      display: flex;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--gray-600);
+      font-weight: 600;
+    }
+    
+    .macro-badge {
+      background: var(--gray-100);
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+    
+    @media (max-width: 1024px) {
+      .header-stats {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>🏋️ AI Coaching Platform</h1>
+        <div class="header-subtitle">Powered by AWS Bedrock AI • Professional Training Management</div>
+      </div>
+      <div class="header-stats">
+        <div class="stat-item">
+          <div class="stat-value" id="total-clients">0</div>
+          <div class="stat-label">Clients</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="total-checkins">0</div>
+          <div class="stat-label">Check-ins</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">
+            <span class="status-indicator"></span>
+          </div>
+          <div class="stat-label">AI Ready</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('clients')">Clients</button>
+      <button class="tab" onclick="switchTab('new-client')">New Client</button>
+      <button class="tab" onclick="switchTab('new-checkin')">Check-in</button>
+      <button class="tab" onclick="switchTab('nutrition')">Nutrition</button>
+      <button class="tab" onclick="switchTab('workouts')">Workouts</button>
+      <button class="tab" onclick="switchTab('messages')">Messages</button>
+    </div>
+
+    <div id="clients-tab" class="tab-content active">
+      <div class="card">
+        <h2>Your Clients</h2>
+        
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="client-search" placeholder="Search clients by name or goal..." onkeyup="filterClients()">
+        </div>
+        
+        <div class="filter-chips">
+          <div class="chip active" onclick="filterByGoal('all')">All Clients</div>
+          <div class="chip" onclick="filterByGoal('fat loss')">Fat Loss</div>
+          <div class="chip" onclick="filterByGoal('muscle gain')">Muscle Gain</div>
+          <div class="chip" onclick="filterByGoal('fitness')">General Fitness</div>
+        </div>
+        
+        <div id="client-list" class="client-list"></div>
+      </div>
+    </div>
+
+    <div id="new-client-tab" class="tab-content">
+      <div class="card">
+        <h2>Add New Client</h2>
+        <form id="client-form">
+          <div class="form-group">
+            <label>Name *</label>
+            <input type="text" name="name" required>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email">
+          </div>
+          <div class="form-group">
+            <label>Goal</label>
+            <textarea name="goal" placeholder="e.g., Fat loss - target 180 lbs"></textarea>
+          </div>
+          
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Age</label>
+              <input type="number" name="age">
+            </div>
+            <div class="form-group">
+              <label>Gender</label>
+              <select name="gender">
+                <option value="">Select...</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Height</label>
+              <input type="number" step="0.1" name="height">
+            </div>
+            <div class="form-group">
+              <label>Unit</label>
+              <select name="height_unit">
+                <option value="inches">inches</option>
+                <option value="cm">cm</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Target Weight</label>
+              <input type="number" step="0.1" name="target_weight">
+            </div>
+            <div class="form-group">
+              <label>Unit</label>
+              <select name="target_weight_unit">
+                <option value="lbs">lbs</option>
+                <option value="kg">kg</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Activity Level</label>
+            <select name="activity_level">
+              <option value="sedentary">Sedentary (little/no exercise)</option>
+              <option value="light">Light (1-3 days/week)</option>
+              <option value="moderate" selected>Moderate (3-5 days/week)</option>
+              <option value="active">Active (6-7 days/week)</option>
+              <option value="very_active">Very Active (2x per day)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Dietary Restrictions</label>
+            <input type="text" name="dietary_restrictions" placeholder="e.g., vegetarian, gluten-free, dairy-free">
+          </div>
+
+          <button type="submit">Add Client</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="new-checkin-tab" class="tab-content">
+      <div class="card">
+        <h2>New Check-in</h2>
+        <form id="checkin-form">
+          <div class="form-group">
+            <label>Client *</label>
+            <select name="client_id" id="client-select" required></select>
+          </div>
+          
+          <div class="form-group">
+            <label>Date *</label>
+            <input type="date" name="date" required>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Weight *</label>
+              <input type="number" step="0.1" name="weight" required>
+            </div>
+            <div class="form-group">
+              <label>Unit</label>
+              <select name="weight_unit">
+                <option value="lbs">lbs</option>
+                <option value="kg">kg</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Energy Level (1-10)</label>
+              <input type="number" min="1" max="10" name="energy_level">
+            </div>
+            <div class="form-group">
+              <label>Sleep Quality (1-10)</label>
+              <input type="number" min="1" max="10" name="sleep_quality">
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Adherence (%)</label>
+              <input type="number" min="0" max="100" name="adherence">
+            </div>
+            <div class="form-group">
+              <label>Hunger Levels (1-10)</label>
+              <input type="number" min="1" max="10" name="hunger_levels">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Notes</label>
+            <textarea name="notes" placeholder="Client feedback, observations, etc."></textarea>
+          </div>
+
+          <button type="submit" id="submit-btn" class="btn-success">🔍 Analyze Check-in</button>
+        </form>
+      </div>
+
+      <div id="analysis-result" style="display: none;" class="card">
+        <h2>AI Analysis</h2>
+        <div id="analysis-content" class="analysis"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
+
+
+    <div id="nutrition-tab" class="tab-content">
+      <div class="card">
+        <h2>Nutrition Planning</h2>
+        
+        <div class="form-group">
+          <label>Select Client</label>
+          <select id="nutrition-client-select"></select>
+        </div>
+
+        <button onclick="calculateMacros()" style="margin-bottom: 20px;" class="btn-success">🧮 Calculate Macros</button>
+        
+        <div id="macro-results" style="display: none;">
+          <h3>Macro Targets</h3>
+          <div class="checkin-metrics">
+            <div class="metric">
+              <div class="metric-label">Calories</div>
+              <div class="metric-value" id="macro-calories">-</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Protein</div>
+              <div class="metric-value" id="macro-protein">-</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Carbs</div>
+              <div class="metric-value" id="macro-carbs">-</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Fats</div>
+              <div class="metric-value" id="macro-fats">-</div>
+            </div>
+          </div>
+          <p id="macro-rationale" style="margin-top: 15px; color: #666;"></p>
+          
+          <button onclick="generateMealPlan()" style="margin-top: 20px;" class="btn-success">🍽️ Generate 7-Day Meal Plan</button>
+        </div>
+
+        <div id="meal-plan-results" style="display: none; margin-top: 20px;">
+          <h3>Meal Plan</h3>
+          <div id="meal-plan-content"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Saved Meal Plans</h3>
+        <div id="saved-meal-plans"></div>
+      </div>
+    </div>
+
+    <div id="workouts-tab" class="tab-content">
+      <div class="card">
+        <h2>Workout Programming</h2>
+        
+        <div class="form-group">
+          <label>Select Client</label>
+          <select id="workout-client-select"></select>
+        </div>
+
+        <div class="form-group">
+          <label>Training Days per Week</label>
+          <input type="number" id="training-days" min="2" max="7" value="4">
+        </div>
+
+        <div class="form-group">
+          <label>Available Equipment</label>
+          <select id="equipment">
+            <option value="full_gym">Full Gym Access</option>
+            <option value="dumbbells">Dumbbells Only</option>
+            <option value="bodyweight">Bodyweight Only</option>
+            <option value="home_gym">Home Gym</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Program Duration (weeks)</label>
+          <input type="number" id="program-weeks" min="2" max="12" value="4">
+        </div>
+
+        <button onclick="generateWorkoutPlan()" class="btn-success">💪 Generate Workout Plan</button>
+
+        <div id="workout-plan-results" style="display: none; margin-top: 20px;">
+          <h3>Workout Plan</h3>
+          <div id="workout-plan-content"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Saved Workout Plans</h3>
+        <div id="saved-workout-plans"></div>
+      </div>
+    </div>
+
+    <div id="messages-tab" class="tab-content">
+      <div class="card">
+        <h2>Client Messages</h2>
+        
+        <div class="form-group">
+          <label>Select Client</label>
+          <select id="message-client-select"></select>
+        </div>
+
+        <div id="message-thread" style="max-height: 400px; overflow-y: auto; margin: 20px 0; padding: 15px; background: #f9f9f9; border-radius: 6px;">
+          <p style="color: #666;">Select a client to view messages</p>
+        </div>
+
+        <div class="form-group">
+          <label>Your Message</label>
+          <textarea id="new-message" placeholder="Type your message..."></textarea>
+        </div>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+          <button onclick="sendMessage()">📤 Send Message</button>
+          <button onclick="generateAIMessage()" class="btn-success">🤖 AI Draft Message</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Quick Actions</h3>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+          <button onclick="sendCheckinReminder()" class="btn-warning">⏰ Send Check-in Reminder</button>
+          <button onclick="sendMotivation()" class="btn-secondary">💪 Send Motivation</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
